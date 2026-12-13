@@ -1,28 +1,39 @@
 # Projekt: Smart-Home Hilfe-/Ruf-Buzzer (Weihnachtsgeschenk)
 
 ## Ziel
-Ein Set aus mehreren (2–3) großen, haptischen Ruf-Buzzern für verschiedene Räume (z. B. Wohnzimmer, Schlafzimmer, Bad/Kinderzimmer), die über Zigbee/Home Assistant Benachrichtigungen (inkl. Raum & Aktion) aufs Handy senden.
+Ein Set aus **3 großen, haptischen Ruf-Buzzern** für **Schlafzimmer**, **Kinderzimmer** und **Mobil** (tragbar), die über Zigbee (ZHA) / Home Assistant Benachrichtigungen (inkl. Raum, Priorität & Actionable Notifications zur Rückbestätigung) auf Android-Smartphones senden.
 
-### Geplante Tastenbelegung pro Buzzer
-- **1× drücken:** Kleiner Nachschub (Wasser, Kaffee, Snack etc.)
-- **2× drücken:** Verstärkung / Hände voll (High-Priority Notification)
-- **Lang drücken:** Auszeit / Schichtwechsel
+### Tastenbelegung pro Buzzer
+- **1× drücken (`toggle`):** Kleiner Nachschub (Wasser, Kaffee, Snack etc.)
+- **2× drücken (`on`):** Verstärkung / Hände voll (High-Priority Notification über eigenen Android-Kanal `buzzer_urgent`)
+- **Lang drücken (`off`):** Auszeit / Schichtwechsel
 
-## Vorhandene Hardware
-- **Taster:** EG STARTS 4 Zoll (100 mm) Big Dome 12V LED Arcade-Leuchttaster mit Mikroschalter (Rot)
-  - Montageloch: Ø 24 mm (im CAD: 24,5 mm)
+## Hardware
+- **3× Taster:** EG STARTS 4 Zoll (100 mm) Big Dome 12V LED Arcade-Leuchttaster mit Mikroschalter (Rot)
+  - Montageloch: Ø 24 mm (im CAD: `24,5 mm`)
   - Außendurchmesser Zierring: ~98–100 mm
-- **Funk-Modul:** Sonoff Zigbee-Taster (SNZB-01 [43×43×16 mm] oder SNZB-01P [Ø 45×17,7 mm])
+- **3× Funk-Modul:** Sonoff Zigbee-Taster **`SNZB-01P`** (rund, Ø 45 × 17,7 mm, CR2477, separater externer Pairing-/Reset-Taster)
+- **Befestigung:** 4× M3×10/12 Senkkopfschrauben (DIN 965) + **M3 Einschmelzmuttern** (z. B. Ruthex M3×5,7; Kernloch `4,0 mm`)
+- **Standfestigkeit:** 4× Ø 10 mm Gummifüße; M12-Unterlegscheibenstapel (oder KFZ-Klebegewichte) für *Schlafzimmer* & *Kinderzimmer*, ohne Zusatzgewicht für *Mobil*
 
-## Technischer Stand & Entscheidungen
-- **Verkabelung:** Zwei Litzen parallel an die Kontakte des kleinen SMD-Tasters auf der Sonoff-Platine löten und an `COM` + `NO` des Arcade-Mikroschalters anschließen. Die Sonoff-Platine bleibt in ihrem Originalgehäuse (kleine Kerbe für Kabel).
-- **LED:** Die eingebaute 12V-LED bleibt unangeschlossen, um die 3V-Knopfzelle des Sonoff nicht leerzusaugen.
-- **3D-Gehäuse (`buzzer_housing.scad`):**
-  - Parametrisches OpenSCAD-Pultgehäuse (leicht konisch, ohne Supports auf dem Kopf druckbar).
-  - Vorne abgeschrägte Aussparung (66 × 22 × 1,6 mm) für eine gravierte Plakette (Holz/Schiefer/Acryl).
-  - Schraubbarer Bodendeckel (4× M3 Senkkopf) mit Halterung für den Sonoff (umschaltbar zwischen `SNZB-01P` und `SNZB-01`), Ringen für M12-Unterlegscheiben als Gewicht und Vertiefungen für Gummifüße.
+## Technischer Stand & Repo-Struktur
+- **Verkabelung:** Zwei dünne flexible Litzen parallel an die schließenden Kontakte des SMD-Haupttasters auf der Sonoff-Platine löten (vorher Knopfzelle entnehmen & Zugentlastung per Heißkleber setzen) und an `COM` + `NO` des Arcade-Mikroschalters anschließen. Die 12V-LED bleibt unangeschlossen.
+- **3D-Gehäuse ([`housing.scad`](housing.scad)):**
+  - Parametrisches OpenSCAD-Pultgehäuse (leicht konisch, komplett ohne Supports auf dem Kopf druckbar; lichte Innenhöhe aktuell `67,5 mm` bei `total_height = 75 mm`, nach Vermessung einfach anpassbar).
+  - 4 stabile, supportfreie Seitenwand-Schraubdome mit 45°-Anlaufschräge für **M3-Einschmelzmuttern** (`4,0 mm` + Einführfase).
+  - Sauber getrennte Ecken-Gummifüße und seitliche Senkkopfschrauben (freier Zugang zum Batteriewechsel).
+  - Vorne abgeschrägte, supportfreie Plaketten-Aussparung (`66,6 × 22,6 × 1,6 mm` mit 45°-Rahmenfase) passend zu `engraving/plaques.svg`.
+  - Schraubbarer Bodendeckel mit `SNZB-01P`-Halterung (`sonoff_y = 35,5 mm`), umschaltbarem `weight_mode` (`"washers"`, `"wheel_weights"`, `"none"` für `MOBIL`) sowie `section`- und `fit_test`-Modi.
+- **Gravur-Vorlagen (`engraving/`):**
+  - [`engraving/plaques.svg`](engraving/plaques.svg): 3 maßhaltige Raum-Plaketten (`66 × 22 mm`) für **`SCHLAFZIMMER`**, **`KINDERZIMMER`** und **`MOBIL`** (Rot = Schnitt, Schwarz = Gravur).
+  - [`engraving/sla_card.svg`](engraving/sla_card.svg): A6-„Service-Level-Agreement“-Karte (`105 × 148 mm`) als Geschenkbeilage.
+  - [`engraving/README.md`](engraving/README.md): Layer-Legende, Material- und Klebehinweise.
+- **Home Assistant (`homeassistant/`):**
+  - [`homeassistant/buzzer_automation.yaml`](homeassistant/buzzer_automation.yaml): Zentrale ZHA-Automation für alle 3 Buzzer + Android High-Priority-Notifications + Rückbestätigungs-Push zurück ans Handy + Batterie-Warnung (`< 20 %`).
+  - [`homeassistant/SETUP.md`](homeassistant/SETUP.md): Schritt-für-Schritt-Anleitung für ZHA-Pairing und Android-Kanal `buzzer_urgent`.
 
-## Offene Aufgaben / Nächste Schritte
-1. OpenSCAD-Modell nach dem Ausmessen der realen Hardware ggf. feintunen und als STL (`body` + `lid`) exportieren.
-2. Home-Assistant-Automation für mehrere Buzzer einrichten (Single/Double/Long Press + Actionable Notifications zur Rückbestätigung).
-3. Design & Text für die gravierten Raum-Plaketten und eine gravierte „Service-Level-Agreement“-Karte als Beilage erstellen.
+## Nächste Schritte (Welle B – sobald Hardware eintrifft)
+1. Reale Taster-Einbautiefe & Mikroschalter-Ausladung vermessen → bei Bedarf `total_height` in `housing.scad` anpassen.
+2. `part = "fit_test"` (15 Min.) drucken und Toleranzen (Tasterloch, `SNZB-01P`, M3-Einschmelzmutter, Plakette) prüfen.
+3. Prototyp 1 drucken (`body` + `lid`), Sonoff umlöten, in ZHA pairen und mit `buzzer_automation.yaml` testen.
+4. Buzzer 2 & 3 drucken (für `MOBIL` mit `weight_mode = "none"`), löten, montieren, Plaketten gravieren & einkleben, SLA-Karte gravieren und verpacken.

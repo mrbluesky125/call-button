@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  Service-Level-Agreement (SLA) Karte – Format A6 (105 x 148 mm)
+  Beilage zum Smart-Home Ruf-Buzzer Weihnachtsgeschenk
+
+  Farbcodierung für LightBurn / xTool Creative Space / LaserGRBL:
+    - Rot (#FF0000):     Schnittkontur (Cut)
+    - Schwarz (#000000): Gravur (Engrave / Fill)
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="105mm" height="148mm"
+     viewBox="0 0 105 148">
+
+  <defs>
+    <style>
+      .cut {
+        fill: none;
+        stroke: #FF0000;
+        stroke-width: 0.2;
+      }
+      .border-outer {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.6;
+      }
+      .border-inner {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.22;
+      }
+      .rule {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.28;
+      }
+      .rule-light {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.18;
+      }
+      .box {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.3;
+      }
+      .box-urgent {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.55;
+      }
+      .pill {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.32;
+      }
+      .badge-fill {
+        fill: #000000;
+      }
+      .eyebrow {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.35px;
+        font-weight: 700;
+        fill: #000000;
+        text-anchor: middle;
+        letter-spacing: 0.65px;
+      }
+      .h1 {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 4.9px;
+        font-weight: 700;
+        fill: #000000;
+        text-anchor: middle;
+        letter-spacing: 0.45px;
+      }
+      .subtitle {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.85px;
+        font-weight: 400;
+        fill: #000000;
+        text-anchor: middle;
+      }
+      .sec-title {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.65px;
+        font-weight: 700;
+        fill: #000000;
+        text-anchor: middle;
+        letter-spacing: 0.5px;
+      }
+      .row-key {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.85px;
+        font-weight: 700;
+        fill: #000000;
+      }
+      .row-prio {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.35px;
+        font-weight: 700;
+        fill: #000000;
+        text-anchor: end;
+      }
+      .row-desc {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.6px;
+        font-weight: 400;
+        fill: #000000;
+      }
+      .row-sla {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.45px;
+        font-weight: 700;
+        fill: #000000;
+      }
+      .pill-text {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.45px;
+        font-weight: 700;
+        fill: #000000;
+        text-anchor: middle;
+        letter-spacing: 0.3px;
+      }
+      .fineprint {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.35px;
+        font-weight: 400;
+        fill: #000000;
+      }
+      .sig-label {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.25px;
+        font-weight: 400;
+        fill: #000000;
+        text-anchor: middle;
+      }
+      .sig-val {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.7px;
+        font-weight: 700;
+        fill: #000000;
+        text-anchor: middle;
+      }
+    </style>
+  </defs>
+
+  <!-- Außenkontur (Schnitt: A6 105 x 148 mm) -->
+  <rect class="cut" x="0.2" y="0.2" width="104.6" height="147.6" rx="4" ry="4"/>
+
+  <!-- Doppelter Zertifikats-Rahmen (Gravur) -->
+  <rect class="border-outer" x="4" y="4" width="97" height="140" rx="2.5" ry="2.5"/>
+  <rect class="border-inner" x="5.5" y="5.5" width="94" height="137" rx="1.8" ry="1.8"/>
+
+  <!-- Dezente Eck-Akzente -->
+  <circle class="badge-fill" cx="8.2" cy="8.2" r="0.65"/>
+  <circle class="badge-fill" cx="96.8" cy="8.2" r="0.65"/>
+  <circle class="badge-fill" cx="8.2" cy="139.8" r="0.65"/>
+  <circle class="badge-fill" cx="96.8" cy="139.8" r="0.65"/>
+
+  <!-- ========================================================= -->
+  <!-- KOPFBEREICH                                               -->
+  <!-- ========================================================= -->
+  <text class="eyebrow" x="52.5" y="13.5">OFFIZIELLE HAUSHALTS-VEREINBARUNG  ·  REV. 2026</text>
+  <text class="h1" x="52.5" y="20.8">SERVICE-LEVEL-AGREEMENT</text>
+  <text class="subtitle" x="52.5" y="25.8">Häuslicher Ruf-, Nachschub- &amp; Verstärkungsdienst</text>
+
+  <!-- Trennlinie mit Raute -->
+  <line class="rule" x1="11" y1="30.2" x2="48.5" y2="30.2"/>
+  <polygon class="badge-fill" points="52.5,28.7 54.0,30.2 52.5,31.7 51.0,30.2"/>
+  <line class="rule" x1="56.5" y1="30.2" x2="94" y2="30.2"/>
+
+  <!-- ========================================================= -->
+  <!-- LEISTUNGSKATALOG                                          -->
+  <!-- ========================================================= -->
+  <text class="sec-title" x="52.5" y="36.8">LEISTUNGSKATALOG &amp; REAKTIONSZEITEN</text>
+
+  <!-- Stufe 1: 1x drücken -->
+  <g transform="translate(10, 40.5)">
+    <rect class="box" x="0" y="0" width="85" height="18.5" rx="1.4" ry="1.4"/>
+    <text class="row-key" x="3.2" y="5.1">1× DRÜCKEN · NACHSCHUB</text>
+    <text class="row-prio" x="81.8" y="5.0">PRIO 3 · STANDARD</text>
+    <line class="rule-light" x1="3.2" y1="7.0" x2="81.8" y2="7.0"/>
+    <text class="row-desc" x="3.2" y="11.2">Wasser, Kaffee, Tee, Snack oder alles außer Reichweite.</text>
+    <text class="row-sla" x="3.2" y="15.5">Zielzeit: &lt; 5 Min. · Rückmeldung direkt per App</text>
+  </g>
+
+  <!-- Stufe 2: 2x drücken (High Priority) -->
+  <g transform="translate(10, 62.0)">
+    <rect class="box-urgent" x="0" y="0" width="85" height="19.5" rx="1.4" ry="1.4"/>
+    <text class="row-key" x="3.2" y="5.3">2× DRÜCKEN · VERSTÄRKUNG</text>
+    <text class="row-prio" x="81.8" y="5.2">PRIO 1 · CODE RED</text>
+    <line class="rule" x1="3.2" y1="7.3" x2="81.8" y2="7.3"/>
+    <text class="row-desc" x="3.2" y="11.6">Hände voll / akuter Personalengpass — sofortige Hilfe!</text>
+    <text class="row-sla" x="3.2" y="16.2">Zielzeit: Unverzüglich (Sprint-Pflicht · Eil-Alarm)</text>
+  </g>
+
+  <!-- Stufe 3: Lang drücken -->
+  <g transform="translate(10, 84.5)">
+    <rect class="box" x="0" y="0" width="85" height="18.5" rx="1.4" ry="1.4"/>
+    <text class="row-key" x="3.2" y="5.1">LANG DRÜCKEN · AUSZEIT</text>
+    <text class="row-prio" x="81.8" y="5.0">PRIO 2 · SCHICHTWECHSEL</text>
+    <line class="rule-light" x1="3.2" y1="7.0" x2="81.8" y2="7.0"/>
+    <text class="row-desc" x="3.2" y="11.2">Geordnete Wachablösung für eine wohlverdiente Pause.</text>
+    <text class="row-sla" x="3.2" y="15.5">Zielzeit: &lt; 10 Min. · inkl. reibungsloser Übernahme</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- RUF-STATIONEN                                             -->
+  <!-- ========================================================= -->
+  <text class="sec-title" x="52.5" y="109.2">ZUGELASSENE RUF-STATIONEN</text>
+
+  <g transform="translate(10, 111.8)">
+    <rect class="pill" x="0" y="0" width="27" height="6.4" rx="1.2" ry="1.2"/>
+    <text class="pill-text" x="13.5" y="4.1">SCHLAFZIMMER</text>
+
+    <rect class="pill" x="29" y="0" width="27" height="6.4" rx="1.2" ry="1.2"/>
+    <text class="pill-text" x="42.5" y="4.1">KINDERZIMMER</text>
+
+    <rect class="pill" x="58" y="0" width="27" height="6.4" rx="1.2" ry="1.2"/>
+    <text class="pill-text" x="71.5" y="4.1">MOBIL</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- KLEINGEDRUCKTES & GARANTIE                                -->
+  <!-- ========================================================= -->
+  <line class="rule-light" x1="10" y1="121.6" x2="95" y2="121.6"/>
+  <text class="fineprint" x="10.5" y="125.1">• Betriebszeit: 24/7 per Zigbee &amp; Home Assistant inkl. Rückbestätigung.</text>
+  <text class="fineprint" x="10.5" y="128.4">• Garantie: Lebenslanger Batterie- &amp; IT-Support durch den Dienstanbieter.</text>
+  <text class="fineprint" x="10.5" y="131.7">• Höhere Gewalt (z. B. Bad besetzt): Kurze Info per App, danach sofort da.</text>
+
+  <!-- ========================================================= -->
+  <!-- UNTERSCHRIFTENZEILE                                       -->
+  <!-- ========================================================= -->
+  <text class="sig-val" x="26" y="136.6">24.12.2026</text>
+  <line class="rule" x1="11" y1="137.8" x2="41" y2="137.8"/>
+  <text class="sig-label" x="26" y="140.5">Datum / Inkrafttreten</text>
+
+  <line class="rule" x1="53" y1="137.8" x2="94" y2="137.8"/>
+  <text class="sig-label" x="73.5" y="140.5">Unterschrift Dienstanbieter</text>
+
+</svg>

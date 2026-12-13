@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+  Raum-Plaketten für 100mm Smart-Home Ruf-Buzzer (passend zu housing.scad)
+  Nennmaß je Plakette: 66,0 x 22,0 mm, Eckenradius 1,5 mm
+  Empfohlenes Material: 1,6 mm Zweischicht-Laseracryl (z. B. Schwarz/Gold oder Schwarz/Silber)
+                        oder 2-3 mm geöltes Holz
+
+  Farbcodierung für LightBurn / xTool Creative Space / LaserGRBL:
+    - Rot (#FF0000):     Schnittkontur (Cut)
+    - Schwarz (#000000): Gravur (Engrave / Fill)
+-->
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="78mm" height="88mm"
+     viewBox="0 0 78 88">
+
+  <defs>
+    <style>
+      .cut {
+        fill: none;
+        stroke: #FF0000;
+        stroke-width: 0.15;
+      }
+      .frame {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.35;
+      }
+      .divider {
+        fill: none;
+        stroke: #000000;
+        stroke-width: 0.25;
+      }
+      .title {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 5.2px;
+        font-weight: 700;
+        fill: #000000;
+        text-anchor: middle;
+        letter-spacing: 0.55px;
+      }
+      .title-short {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 5.8px;
+        font-weight: 700;
+        fill: #000000;
+        text-anchor: middle;
+        letter-spacing: 1.4px;
+      }
+      .legend {
+        font-family: 'Liberation Sans', 'DejaVu Sans', Arial, Helvetica, sans-serif;
+        font-size: 2.3px;
+        font-weight: 400;
+        fill: #000000;
+        text-anchor: middle;
+        letter-spacing: 0.08px;
+      }
+    </style>
+  </defs>
+
+  <!-- ========================================================= -->
+  <!-- PLAKETTE 1: SCHLAFZIMMER (66 x 22 mm)                     -->
+  <!-- ========================================================= -->
+  <g id="plaque-schlafzimmer" transform="translate(6, 5)">
+    <rect class="cut" x="0" y="0" width="66" height="22" rx="1.5" ry="1.5"/>
+    <rect class="frame" x="1.8" y="1.8" width="62.4" height="18.4" rx="0.9" ry="0.9"/>
+    <text class="title" x="33" y="10.4">SCHLAFZIMMER</text>
+    <line class="divider" x1="7" y1="12.7" x2="59" y2="12.7"/>
+    <text class="legend" x="33" y="16.9">1× Nachschub  ·  2× Verstärkung  ·  Lang: Auszeit</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- PLAKETTE 2: KINDERZIMMER (66 x 22 mm)                     -->
+  <!-- ========================================================= -->
+  <g id="plaque-kinderzimmer" transform="translate(6, 33)">
+    <rect class="cut" x="0" y="0" width="66" height="22" rx="1.5" ry="1.5"/>
+    <rect class="frame" x="1.8" y="1.8" width="62.4" height="18.4" rx="0.9" ry="0.9"/>
+    <text class="title" x="33" y="10.4">KINDERZIMMER</text>
+    <line class="divider" x1="7" y1="12.7" x2="59" y2="12.7"/>
+    <text class="legend" x="33" y="16.9">1× Nachschub  ·  2× Verstärkung  ·  Lang: Auszeit</text>
+  </g>
+
+  <!-- ========================================================= -->
+  <!-- PLAKETTE 3: MOBIL (66 x 22 mm)                            -->
+  <!-- ========================================================= -->
+  <g id="plaque-mobil" transform="translate(6, 61)">
+    <rect class="cut" x="0" y="0" width="66" height="22" rx="1.5" ry="1.5"/>
+    <rect class="frame" x="1.8" y="1.8" width="62.4" height="18.4" rx="0.9" ry="0.9"/>
+    <text class="title-short" x="33" y="10.6">MOBIL</text>
+    <line class="divider" x1="7" y1="12.7" x2="59" y2="12.7"/>
+    <text class="legend" x="33" y="16.9">1× Nachschub  ·  2× Verstärkung  ·  Lang: Auszeit</text>
+  </g>
+
+</svg>

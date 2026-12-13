@@ -1,0 +1,260 @@
+# ==============================================================================
+# Smart-Home Hilfe-/Ruf-Buzzer – Home Assistant Automationen (ZHA + Android)
+# ==============================================================================
+# Für 3× Sonoff SNZB-01P:
+#   1. Schlafzimmer
+#   2. Kinderzimmer
+#   3. Mobil (tragbar)
+#
+# Tastenbelegung (ZHA zha_event command):
+#   - 1× drücken  ("toggle"): Kleiner Nachschub (Wasser, Kaffee, Snack)
+#   - 2× drücken  ("on"):     Verstärkung / Hände voll (High-Priority!)
+#   - Lang drücken ("off"):   Auszeit / Schichtwechsel
+#
+# Einrichtung (siehe homeassistant/SETUP.md):
+#   1. Ersetze die 3 Platzhalter-IEEE-Adressen ("00:12:4b:...") durch die
+#      echten IEEE-Adressen deiner gepairten SNZB-01P aus ZHA.
+#   2. Ersetze "notify.mobile_app_helfer_android" und
+#      "notify.mobile_app_empfaenger_android" durch deine echten Android-Dienste
+#      (zu finden unter Entwicklerwerkzeuge → Aktionen → notify.mobile_app_...).
+#   3. Kopiere die Blöcke in deine automations.yaml (oder lege sie über die UI
+#      im YAML-Modus als einzelne Automationen an).
+# ==============================================================================
+
+- id: smart_home_ruf_buzzer_zentral
+  alias: "Ruf-Buzzer: Zentrale Benachrichtigung (3 Räume)"
+  description: >-
+    Verarbeitet 1×, 2× und Lang-Druck aller drei Sonoff SNZB-01P Buzzer über ZHA
+    und sendet priorisierte Android-Pushs inkl. Rückbestätigungs-Buttons.
+  mode: parallel
+  max: 5
+
+  triggers:
+    - trigger: event
+      id: schlafzimmer
+      event_type: zha_event
+      event_data:
+        # TODO: Durch echte ZHA-IEEE-Adresse des Schlafzimmer-Buzzers ersetzen
+        device_ieee: "00:12:4b:00:00:00:00:01"
+
+    - trigger: event
+      id: kinderzimmer
+      event_type: zha_event
+      event_data:
+        # TODO: Durch echte ZHA-IEEE-Adresse des Kinderzimmer-Buzzers ersetzen
+        device_ieee: "00:12:4b:00:00:00:00:02"
+
+    - trigger: event
+      id: mobil
+      event_type: zha_event
+      event_data:
+        # TODO: Durch echte ZHA-IEEE-Adresse des mobilen Buzzers ersetzen
+        device_ieee: "00:12:4b:00:00:00:00:03"
+
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.event.data.command in ['toggle', 'on', 'off'] }}"
+
+  actions:
+    - variables:
+        # --- HIER DEINE ANDROID-GERÄTE EINTRAGEN ---
+        # Wer soll alarmiert werden, wenn ein Buzzer gedrückt wird?
+        helper_notify: "notify.mobile_app_helfer_android"
+
+        # --- AUTOMATISCHES MAPPING (normalerweise nicht änderbar nötig) ---
+        room: "{{ trigger.id }}"
+        cmd: "{{ trigger.event.data.command }}"
+        room_labels:
+          schlafzimmer: "🛏️ Schlafzimmer"
+          kinderzimmer: "🧸 Kinderzimmer"
+          mobil: "📍 Mobiler Buzzer"
+        room_label: "{{ room_labels.get(room, room) }}"
+        notif_tag: "buzzer_{{ room }}"
+
+        # Texte, Farben & Android-Kanäle je Druckstufe
+        title: >-
+          {% if cmd == 'on' %}
+            🚨 VERSTÄRKUNG – {{ room_label }}
+          {% elif cmd == 'off' %}
+            🔋 Schichtwechsel – {{ room_label }}
+          {% else %}
+            ☕ Nachschub – {{ room_label }}
+          {% endif %}
+
+        message: >-
+          {% if cmd == 'on' %}
+            {% if room == 'mobil' %}
+              Hände voll / Code Red am mobilen Buzzer! Sofortige Verstärkung gesucht.
+            {% else %}
+              Hände voll / Code Red im {{ room_label }}! Bitte sofort kommen.
+            {% endif %}
+          {% elif cmd == 'off' %}
+            {% if room == 'mobil' %}
+              Auszeit / Schichtwechsel über den mobilen Buzzer angefragt.
+            {% else %}
+              Auszeit / Schichtwechsel im {{ room_label }} angefragt.
+            {% endif %}
+          {% else %}
+            {% if room == 'mobil' %}
+              Kleiner Nachschub (Wasser, Kaffee, Snack) am mobilen Buzzer gewünscht.
+            {% else %}
+              Kleiner Nachschub (Wasser, Kaffee, Snack) im {{ room_label }} gewünscht.
+            {% endif %}
+          {% endif %}
+
+        # Eigener Kanal für High-Priority (in Android einmalig auf „Nicht stören umgehen“ stellen!)
+        # Alternative für 2× Drücken, falls es IMMER laut klingeln soll: "alarm_stream"
+        android_channel: "{{ 'buzzer_urgent' if cmd == 'on' else 'buzzer_normal' }}"
+        android_importance: "{{ 'max' if cmd == 'on' else 'high' }}"
+        android_color: >-
+          {% if cmd == 'on' %}#D32F2F{% elif cmd == 'off' %}#7B1FA2{% else %}#1976D2{% endif %}
+        is_sticky: "{{ cmd == 'on' }}"
+
+        btn_now_title: >-
+          {% if cmd == 'on' %}🏃 Komme sofort!{% elif cmd == 'off' %}🔄 Übernehme gleich{% else %}✅ Bin unterwegs{% endif %}
+        btn_later_title: >-
+          {% if cmd == 'on' %}⏳ 2 Minuten!{% elif cmd == 'off' %}⏳ In 10 Min.{% else %}⏳ In 5 Min.{% endif %}
+
+    - action: "{{ helper_notify }}"
+      data:
+        title: "{{ title }}"
+        message: "{{ message }}"
+        data:
+          # Weckt Android-Geräte sofort aus dem Doze-/Standby-Modus auf
+          ttl: 0
+          priority: high
+          channel: "{{ android_channel }}"
+          importance: "{{ android_importance }}"
+          color: "{{ android_color }}"
+          notification_icon: "{{ 'mdi:alarm-light' if cmd == 'on' else ('mdi:account-switch' if cmd == 'off' else 'mdi:coffee') }}"
+          tag: "{{ notif_tag }}"
+          group: "{{ notif_tag }}"
+          sticky: "{{ is_sticky }}"
+          actions:
+            - action: "BUZZER_ACK_{{ room | upper }}_{{ cmd | upper }}_NOW"
+              title: "{{ btn_now_title }}"
+            - action: "BUZZER_ACK_{{ room | upper }}_{{ cmd | upper }}_LATER"
+              title: "{{ btn_later_title }}"
+
+
+- id: smart_home_ruf_buzzer_rueckbestaetigung
+  alias: "Ruf-Buzzer: Rückbestätigung ans Handy senden"
+  description: >-
+    Reagiert auf das Antippen der Action-Buttons in der Android-Notification,
+    räumt die Benachrichtigung auf und sendet eine Bestätigung zurück.
+  mode: parallel
+  max: 5
+
+  triggers:
+    - trigger: event
+      event_type: mobile_app_notification_action
+
+  conditions:
+    - condition: template
+      value_template: "{{ trigger.event.data.action is defined and trigger.event.data.action.startswith('BUZZER_ACK_') }}"
+
+  actions:
+    - variables:
+        # --- HIER DEINE ANDROID-GERÄTE EINTRAGEN ---
+        helper_notify: "notify.mobile_app_helfer_android"
+        # Handy der Person, die den Buzzer gedrückt hat (erhält die Rückbestätigung)
+        requester_notify: "notify.mobile_app_empfaenger_android"
+
+        # Action-Format: BUZZER_ACK_<ROOM>_<CMD>_<NOW|LATER>
+        parts: "{{ trigger.event.data.action.split('_') }}"
+        room: "{{ parts[2] | lower }}"
+        cmd: "{{ parts[3] | lower }}"
+        reply: "{{ parts[4] | upper }}"
+        room_labels:
+          schlafzimmer: "🛏️ Schlafzimmer"
+          kinderzimmer: "🧸 Kinderzimmer"
+          mobil: "📍 Mobiler Buzzer"
+        room_label: "{{ room_labels.get(room, room) }}"
+
+        ack_title: >-
+          {% if reply == 'NOW' %}
+            ✅ Hilfe ist unterwegs!
+          {% else %}
+            ⏳ Nachricht gesehen!
+          {% endif %}
+
+        ack_message: >-
+          {% if reply == 'NOW' %}
+            {% if cmd == 'on' %}
+              🏃 Komme sofort! ({{ room_label }})
+            {% elif cmd == 'off' %}
+              🔄 Schichtwechsel startet gleich! ({{ room_label }})
+            {% else %}
+              ☕ Nachschub ist auf dem Weg! ({{ room_label }})
+            {% endif %}
+          {% else %}
+            {% if cmd == 'on' %}
+              ⏳ Bin in ca. 2 Minuten da! ({{ room_label }})
+            {% elif cmd == 'off' %}
+              ⏳ Übernehme in ca. 10 Minuten! ({{ room_label }})
+            {% else %}
+              ⏳ Bin in ca. 5 Minuten mit Nachschub da! ({{ room_label }})
+            {% endif %}
+          {% endif %}
+
+    # 1. Ursprüngliche (ggf. sticky) Notification beim Helfer sauber entfernen
+    - action: "{{ helper_notify }}"
+      data:
+        message: clear_notification
+        data:
+          ttl: 0
+          priority: high
+          tag: "buzzer_{{ room }}"
+
+    # 2. Sofortige Rückbestätigung ans Android-Handy der beschenkten Person
+    - action: "{{ requester_notify }}"
+      data:
+        title: "{{ ack_title }}"
+        message: "{{ ack_message }}"
+        data:
+          ttl: 0
+          priority: high
+          channel: buzzer_feedback
+          importance: high
+          color: "#2E7D32"
+          notification_icon: "mdi:check-circle"
+          tag: "buzzer_ack_{{ room }}"
+          group: "buzzer_ack_{{ room }}"
+
+    # 3. OPTIONAL: Dezentes Lampen-Feedback im Raum (bei Bedarf einkommentieren)
+    # - if:
+    #     - condition: template
+    #       value_template: "{{ room in ['schlafzimmer', 'kinderzimmer'] and now().hour >= 8 and now().hour < 21 }}"
+    #   then:
+    #     - action: light.turn_on
+    #       target:
+    #         entity_id: "{{ 'light.schlafzimmer' if room == 'schlafzimmer' else 'light.kinderzimmer' }}"
+    #       data:
+    #         flash: short
+
+
+- id: smart_home_ruf_buzzer_batterie
+  alias: "Ruf-Buzzer: Batterie-Warnung (< 20 %)"
+  description: >-
+    Meldet rechtzeitig, wenn die CR2477-Knopfzelle eines SNZB-01P unter 20 % fällt.
+  mode: single
+
+  triggers:
+    - trigger: numeric_state
+      entity_id:
+        # TODO: Durch die echten Batterie-Sensoren deiner 3 SNZB-01P ersetzen
+        - sensor.buzzer_schlafzimmer_battery
+        - sensor.buzzer_kinderzimmer_battery
+        - sensor.buzzer_mobil_battery
+      below: 20
+
+  actions:
+    - action: notify.mobile_app_helfer_android
+      data:
+        title: "🔋 Ruf-Buzzer Batterie schwach"
+        message: >-
+          {{ trigger.to_state.name }} hat nur noch {{ trigger.to_state.state }} % Batterie
+          (Ersatz: CR2477 Knopfzelle).
+        data:
+          channel: buzzer_maintenance
+          notification_icon: "mdi:battery-alert"
