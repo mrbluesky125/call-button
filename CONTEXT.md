@@ -24,8 +24,9 @@ Ein Set aus **3 großen, haptischen Ruf-Buzzern** für **Schlafzimmer**, **Kinde
   - Sauber getrennte Ecken-Gummifüße und seitliche Senkkopfschrauben (freier Zugang zum Batteriewechsel).
   - Vorne abgeschrägte, supportfreie Plaketten-Aussparung (`66,6 × 22,6 × 1,6 mm` mit 45°-Rahmenfase) passend zu `engraving/plaques.svg`.
   - Schraubbarer Bodendeckel mit `SNZB-01P`-Halterung (`sonoff_y = 35,5 mm`), umschaltbarem `weight_mode` (`"washers"`, `"wheel_weights"`, `"none"` für `MOBIL`) sowie `section`- und `fit_test`-Modi.
-- **Gravur-Vorlagen (`engraving/`):**
+- **Gravur-Vorlagen (`engraving/`) & 3D-Druck-Alternative ([`plaques.scad`](plaques.scad)):**
   - [`engraving/plaques.svg`](engraving/plaques.svg): 3 maßhaltige Raum-Plaketten (`66 × 22 mm`) für **`SCHLAFZIMMER`**, **`KINDERZIMMER`** und **`MOBIL`** (Rot = Schnitt, Schwarz = Gravur).
+  - [`plaques.scad`](plaques.scad): Parametrische OpenSCAD-Alternative zum 3D-Drucken aller 3 Plaketten (erhaben für 1× Filamentwechsel, vertieft oder flächenbündig für AMS/MMU; wahlweise mit kompakter Legende oder nur großem Raumnamen).
   - [`engraving/sla_card.svg`](engraving/sla_card.svg): A6-„Service-Level-Agreement“-Karte (`105 × 148 mm`) als Geschenkbeilage.
   - [`engraving/README.md`](engraving/README.md): Layer-Legende, Material- und Klebehinweise.
 - **Home Assistant (`homeassistant/`):**

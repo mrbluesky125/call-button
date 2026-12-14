@@ -22,6 +22,7 @@ Alle SVG-Dateien sind im **1:1-Millimetermaßstab** angelegt und direkt kompatib
   - *Favorit:* **1,6 mm Zweischicht-Laseracryl** (z. B. Schwarz matt / Gold oder Schwarz matt / Silber) – sitzt exakt bündig in der `1,6 mm` tiefen Aussparung.
   - *Alternative:* **2–3 mm geöltes Hartholz / Sperrholz** (z. B. Walnuss, Eiche) – steht leicht erhaben vor.
 - **Montage:** Mit dünnem doppelseitigem Montageband (z. B. 3M 467MP / 300LSE) oder wenigen Punkten Gel-Sekundenkleber in die saubere Aussparung kleben.
+- **3D-Druck-Alternative:** Falls die Plaketten statt per Laser lieber 3D-gedruckt werden sollen (z. B. zweifarbig mit Filamentwechsel oder AMS/MMU), liegt direkt im Hauptverzeichnis [`../plaques.scad`](../plaques.scad).
 
 ### 2. `sla_card.svg` – Service-Level-Agreement-Karte (A6: `105 × 148 mm`, Eckenradius `4 mm`)
 - Beilage für das Weihnachtsgeschenk im Postkarten-/A6-Format.
