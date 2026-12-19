@@ -1,77 +1,65 @@
-# Home Assistant Einrichtung (ZHA + Android)
+# Home Assistant Einrichtung (Zigbee2MQTT + Android)
 
-Diese Anleitung beschreibt die Einrichtung der drei **Sonoff `SNZB-01P`** Ruf-Buzzer (**Schlafzimmer**, **Kinderzimmer**, **Mobil**) in Home Assistant mit **ZHA** und der **Android Companion App**.
-
----
-
-## 1. Voraussetzung: Zigbee-Koordinator & ZHA
-
-Da der Sonoff `SNZB-01P` per **Zigbee 3.0** funkt, benötigt dein Home-Assistant-Server einen **Zigbee-USB-Stick / Koordinator** (z. B. *Sonoff ZBDongle-E*, *Sonoff ZBDongle-P* oder *Home Assistant Connect ZBT-1*).
-
-Falls ZHA noch nicht aktiv ist:
-1. Zigbee-Stick (idealerweise an einem kurzen USB-Verlängerungskabel weg von USB-3.0-Ports!) am Home-Assistant-Server einstecken.
-2. In Home Assistant unter **Einstellungen → Geräte & Dienste → Integration hinzufügen → Zigbee Home Automation (ZHA)** wählen und den Stick einrichten.
+Diese Anleitung beschreibt die zuverlässige Einrichtung der drei **Sonoff `SNZB-01P`** Ruf-Buzzer (**Schlafzimmer**, **Kinderzimmer**, **Mobil**) über **Zigbee2MQTT (MQTT)** und die **Android Companion App**.
 
 ---
 
-## 2. Die 3 Sonoff `SNZB-01P` in ZHA anlernen
+## 1. Buzzer in Zigbee2MQTT benennen & MQTT-Signal testen
 
-Am besten **vor dem endgültigen Zuschrauben** der Gehäuse einzeln pairen:
-1. In Home Assistant: **Einstellungen → Geräte & Dienste → ZHA → Konfigurieren → Gerät hinzufügen**.
-2. Am `SNZB-01P` die Batterie-Isolierlasche ziehen und den **externen Pairing-/Reset-Taster 5 Sekunden gedrückt halten**, bis die LED langsam blinkt.
-3. Sobald der Taster erscheint, direkt sinnvoll benennen:
-   - `Buzzer Schlafzimmer`
-   - `Buzzer Kinderzimmer`
-   - `Buzzer Mobil`
-4. Auf der jeweiligen Geräteseite unter **Zigbee-Infos** die **`IEEE`**-Adresse kopieren (z. B. `00:12:4b:00:29:ab:cd:ef`).
+1. Öffne die **Zigbee2MQTT-Oberfläche** und benenne deine angelernten `SNZB-01P` sauber um *(Haken bei „Home Assistant Entitäts-ID aktualisieren“ setzen)*:
+   - `buzzer_schlafzimmer`
+   - `buzzer_kinderzimmer`
+   - `buzzer_mobil`
+2. **Schnelltest in Home Assistant:**
+   - Gehe zu **Einstellungen → Geräte & Dienste → MQTT → Konfigurieren**.
+   - Trage bei *Auf ein Thema hören* z. B. `zigbee2mqtt/buzzer_schlafzimmer` ein und klicke **Zuhören starten**.
+   - Drücke deinen gelöteten Knopf **1×**, **2×** und **lang (~1–2 s)**.
+   - Es müssen JSON-Nachrichten mit `"action": "single"`, `"action": "double"` und `"action": "long"` erscheinen.
 
-### Testen, ob alle 3 Druckarten ankommen
-1. **Entwicklerwerkzeuge → Ereignisse** öffnen.
-2. Bei *Ereignisse abonnieren* **`zha_event`** eintragen und **Zuhören starten**.
-3. Jeden Buzzer testen – im Log sollten folgende `command`-Werte erscheinen:
-   - **1× drücken:** `command: "toggle"`
-   - **2× drücken:** `command: "on"`
-   - **Lang drücken (~1–2 s):** `command: "off"`
-
-> **Troubleshooting:** Falls ein neu gepairter `SNZB-01P` kein `zha_event` sendet, den Taster 1× kurz drücken (weckt ihn auf) und direkt danach auf der ZHA-Geräteseite oben rechts über **⋮ → Neu konfigurieren (Reconfigure)** das Cluster-Binding wiederholen.
+> **Warum ein direkter MQTT-Trigger?**
+> In Zigbee2MQTT v2 wurden die alten `sensor.*_action`-Entitäten abgeschaltet, und MQTT-Geräte-Trigger tauchen in der UI oft erst nach jedem einzelnen Tastendruck auf. Der direkte `trigger: mqtt` auf `zigbee2mqtt/<name>` funktioniert **in allen Z2M-Versionen dauerhaft und verzögerungsfrei** – und unsere Bedingung (`not trigger.retain` + `action in [...]`) filtert zuverlässig Neustarts und reine Batterie-Updates heraus.
 
 ---
 
-## 3. Android-Gerätenamen herausfinden
+## 2. Android-Gerätenamen herausfinden
 
-1. Stelle sicher, dass auf beiden Android-Handys die offizielle **Home Assistant Companion App** installiert und angemeldet ist.
-2. Öffne **Entwicklerwerkzeuge → Aktionen** und tippe `notify.mobile_app_` ein.
+1. Installiere auf beiden Android-Handys die offizielle **Home Assistant Companion App** (Play Store) und melde dich an.
+2. Öffne in Home Assistant **Entwicklerwerkzeuge → Aktionen** und tippe `notify.mobile_app_` ein.
 3. Notiere die beiden Dienstnamen:
    - **Helfer-Handy** (bekommt die Buzzer-Alarme), z. B. `notify.mobile_app_pixel_8`
-   - **Empfänger-Handy** (bekommt die Rückbestätigung *„Bin unterwegs!“*), z. B. `notify.mobile_app_galaxy_s24`
+   - **Empfänger-Handy** (bekommt die Rückbestätigung *„✅ Hilfe ist unterwegs!“*), z. B. `notify.mobile_app_galaxy_s24`
 
 ---
 
-## 4. Automation importieren
+## 3. Automation importieren
 
-1. Öffne [buzzer_automation.yaml](buzzer_automation.yaml) und trage an den markierten `TODO`-Stellen ein:
-   - Die 3 `device_ieee`-Adressen aus Schritt 2
-   - `helper_notify` und `requester_notify` aus Schritt 3
-   - Die 3 Batterie-Sensor-Entitäten ganz unten (für die `< 20 %`-Warnung)
-2. Füge die 3 Automationen in deine `automations.yaml` ein (oder erstelle 3 neue Automationen über **Einstellungen → Automationen → + Erstellen → ⋮ → Als YAML bearbeiten**).
-3. Lade Automationen neu (**Entwicklerwerkzeuge → YAML → Automationen**).
-
----
-
-## 5. Android High-Priority-Kanal (`buzzer_urgent`) optimieren
-
-Beim ersten **2× Drücken (Verstärkung / Code Red)** legt die Home Assistant App auf deinem Android-Handy automatisch den Benachrichtigungskanal **`buzzer_urgent`** an. Danach kannst du ihn einmalig in Android perfekt scharfstellen:
-
-1. Android-**Einstellungen → Apps → Home Assistant → Benachrichtigungen**.
-2. Kanal **`buzzer_urgent`** antippen:
-   - **Wichtigkeit:** Dringend / Pop-up auf Bildschirm aktivieren
-   - **Ton:** Auffälligen eigenen Klingelton wählen
-   - **„Nicht stören“ ignorieren:** **Aktivieren** *(optional – dann geht 2× Drücken auch nachts oder im Meeting sofort durch!)*
-3. Tipp für den Akku-Sparmodus: Unter **App-Info → Akku → Uneingeschränkt** wählen, damit Pushs ohne Verzögerung ankommen.
-4. *(Alternative für absoluten Notfall-Alarm)*: Wenn 2× Drücken **selbst bei komplett lautlosem Handy** laut klingeln soll, ändere in `buzzer_automation.yaml` bei `android_channel` den Wert `'buzzer_urgent'` auf `'alarm_stream'`.
+1. Öffne [buzzer_automation.yaml](buzzer_automation.yaml) und prüfe die markierten `TODO`-Stellen:
+   - Die 3 MQTT-Topics (`zigbee2mqtt/buzzer_schlafzimmer`, `...kinderzimmer`, `...mobil`)
+   - `helper_notify` und `requester_notify` aus Schritt 2
+   - Die 3 Batterie-Sensoren ganz unten (für die `< 20 %`-Warnung)
+2. Füge die 3 Automationen in deine `automations.yaml` ein – **oder** lege sie einzeln in der HA-UI an (**Einstellungen → Automationen → + Automation erstellen → Neue Automation → ⋮ oben rechts → Als YAML bearbeiten** und dort jeweils einen Block *ohne das führende `- `* einfügen).
+3. Automationen neu laden (**Entwicklerwerkzeuge → YAML → Automationen**) und direkt testen!
 
 ---
 
-## 6. Besonderheit beim mobilen Buzzer (`MOBIL`)
+## 4. Android auf 100 % Zuverlässigkeit trimmen (kein Standby-Delay!)
 
-Teste den mobilen Buzzer nach dem Pairing einmal in allen typischen Räumen (Wohnzimmer, Küche, Flur, Sofa). Falls es in einem Raum Funkaussetzer gibt, hilft eine beliebige dauerstrombetriebene Zigbee-Steckdose oder Zigbee-Lampe dazwischen als Mesh-Router.
+Ohne diese 4 Einstellungen bündelt Android Push-Nachrichten im Standby (Doze-Mode) oft um 5–15 Minuten:
+
+1. **Doze-Mode umgehen (`ttl: 0` + `priority: high`):** Ist in `buzzer_automation.yaml` bereits eingebaut.
+2. **Akku-Optimierung deaktivieren:** Auf dem Android-Handy unter **Einstellungen → Apps → Home Assistant → Akku → Uneingeschränkt** *(bei Samsung/Xiaomi zusätzlich Hintergrundaktivität / Autostart erlauben)*.
+3. **Sofort-Push im Heim-WLAN (WebSocket):** In der HA-App unter **Einstellungen → Companion App → [dein Server] → Persistente Verbindung** auf **„Nur im Heim-WLAN“** (oder *„Immer“*) stellen → Pushs kommen zu Hause komplett lokal in **< 1 Sekunde** an (auch für die Rückbestätigungs-Buttons!).
+   - *Hinweis für unterwegs:* Einfache Pushs über die Play-Store-App kommen auch unterwegs über Firebase an; damit die **Rückbestätigungs-Buttons** auch außerhalb des Heim-WLANs funktionieren, benötigt Home Assistant einen Fernzugriff (z. B. Nabu Casa Cloud, VPN oder Reverse Proxy).
+4. **High-Priority-Kanal `buzzer_urgent` scharfstellen:**
+   - Drücke einmal **2× auf den Buzzer** (dadurch legt Android den Kanal `buzzer_urgent` automatisch an).
+   - Öffne dann auf dem Handy **Einstellungen → Apps → Home Assistant → Benachrichtigungen → `buzzer_urgent`**:
+     - **Pop-up auf Bildschirm** aktivieren
+     - Auffälligen **Klingelton** wählen
+     - **„Nicht stören“ ignorieren** einschalten *(optional – dann kommt 2× Drücken immer durch)*
+   - *(Falls 2× Drücken **selbst bei komplett lautlosem Handy** laut klingeln soll: in `buzzer_automation.yaml` bei `android_channel` statt `'buzzer_urgent'` einfach `'alarm_stream'` eintragen.)*
+
+---
+
+## 5. Reichweitentest (besonders für `MOBIL`)
+
+Teste alle 3 Buzzer später am echten Einsatzort (und den `MOBIL`-Buzzer einmal quer durch die Wohnung). In der Zigbee2MQTT-Übersicht siehst du direkt die **LQI (Link Quality)** – bei Funklöchern hilft eine beliebige dauerstrombetriebene Zigbee-Steckdose oder -Lampe dazwischen als Mesh-Router.
